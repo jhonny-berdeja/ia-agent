@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: ia-agent
+  labels:
+    app: ia-agent
+
+spec:
+  replicas: 2
+
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 180
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+
+  selector:
+    matchLabels:
+      app: ia-agent
+
+  template:
+    metadata:
+      labels:
+        app: ia-agent
+
+    spec:
+      containers:
+        - name: ia-agent
+
+          # GitHub Actions reemplaza esta cadena antes de aplicar el YAML.
+          image: TU-USUARIO/ia-agent:IMAGE_TAG
+
+          # La imagen usa un tag único basado en el commit.
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
