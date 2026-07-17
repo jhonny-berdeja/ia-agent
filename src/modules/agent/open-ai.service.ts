@@ -28,7 +28,18 @@ export class OpenAiService implements OnModuleInit {
     });
 
     const toolkit = new SqlToolkit(db, llm);
-    this.agentExecutor = createSqlAgent(llm, toolkit);
+
+    const prefix = `Eres un agente diseñado para interactuar con una base de datos SQL.
+Dada una pregunta o instrucción, crea una consulta {dialect} sintácticamente correcta, ejecútala y devuelve la respuesta.
+A menos que el usuario especifique un número concreto de resultados, limita las consultas a {top_k} filas usando LIMIT.
+Puedes ordenar los resultados por columnas relevantes.
+Nunca consultes todas las columnas de una tabla, solo las relevantes.
+Usa únicamente las herramientas disponibles y la información que devuelvan para construir tu respuesta.
+Verifica tu consulta antes de ejecutarla. Si hay un error, reescríbela e intenta de nuevo.
+Puedes ejecutar cualquier tipo de sentencia SQL, incluyendo SELECT, INSERT, UPDATE y DELETE.
+Responde SIEMPRE en español.`;
+
+    this.agentExecutor = createSqlAgent(llm, toolkit, { prefix });
     this.agentExecutor.returnIntermediateSteps = true;
   }
 
