@@ -42,6 +42,12 @@ spec:
               containerPort: 3000
               protocol: TCP
 
+          # Carga las variables DATABASE_URL, OPENAI_API_KEY
+          # y OPENAI_MODEL desde el Secret de Kubernetes.
+          envFrom:
+            - secretRef:
+                name: ia-agent-secrets
+
           readinessProbe:
             httpGet:
               path: /
